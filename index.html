@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>I'm Sorry!</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ffc1e3, #fce4ec, #b39ddb, #f8bbd0);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 128, 171, 0.4);
+            font-size: 20px;
+            pointer-events: none;
+            animation: floatUp 6s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Heart Explosion Particles */
+        .heart-particle {
+            position: absolute;
+            pointer-events: none;
+            font-size: 24px;
+            z-index: 1000;
+            animation: explode 0.8s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 350px;
+            z-index: 10;
+            border: 2px solid white;
+        }
+
+        /* Video styling to replace image styling */
+        .bear-video {
+            width: 100%;
+            border-radius: 15px;
+            margin-bottom: 10px;
+        }
+
+        h2 { color: #4a148c; margin-bottom: 5px; }
+        p { color: #666; font-size: 0.9em; margin-bottom: 25px; }
+
+        .btn-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 35px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn { background-color: #4caf50; color: white; }
+        #noBtn { background-color: #f44336; color: white; }
+
+        .hidden { display: none; }
+
+        .duplicate-yes {
+            position: absolute;
+            z-index: 100;
+            pointer-events: auto;
+            transform: translate(-50%, -50%);
+            background-color: #4caf50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="mainCard">
+        <video class="bear-video" autoplay loop muted playsinline>
+            <source src="sad_bear.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <h2>I'm Sorry! 🥺</h2>
+        <p>I know I messed up... Can you please forgive me?</p>
+        
+        <div class="btn-container">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="successCard">
+        <video class="bear-video" autoplay loop muted playsinline id="successVid">
+            <source src="Bear_hug.mp4" type="video/mp4">
+        </video>
+        <h2>I KNEW IT! You're the best! 🎊</h2>
+        <div style="color: #e91e63; font-size: 2em; margin: 10px 0;">❤️ ❤️ ❤️</div>
+        <p>I promise I'll do better and it will not happen again! 🥰</p>
+        <button id="thankuBtn" style="background: #ba68c8; color: white;" onclick="location.reload()">Reset</button>
+    </div>
+
+    <script>
+        // Floating background hearts
+        function createBgHearts() {
+            const heart = document.createElement('div');
+            heart.classList.add('bg-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            heart.style.opacity = Math.random();
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createBgHearts, 500);
+
+        // Heart explosion effect
+        function explodeHearts(e) {
+            const x = e.clientX || (e.touches && e.touches[0].clientX) || window.innerWidth / 2;
+            const y = e.clientY || (e.touches && e.touches[0].clientY) || window.innerHeight / 2;
+
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'heart-particle';
+                particle.innerHTML = '❤️';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                
+                const destX = (Math.random() - 0.5) * 400;
+                const destY = (Math.random() - 0.5) * 400;
+                particle.style.setProperty('--x', destX + 'px');
+                particle.style.setProperty('--y', destY + 'px');
+                
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 800);
+            }
+        }
+
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const mainCard = document.getElementById('mainCard');
+        const successCard = document.getElementById('successCard');
+
+        noBtn.addEventListener('click', createYesButtons);
+
+        function createYesButtons() {
+            for (let i = 0; i < 20; i++) {
+                const btn = document.createElement('button');
+                btn.innerHTML = "Yes";
+                btn.className = "duplicate-yes";
+                btn.style.left = Math.random() * window.innerWidth + 'px';
+                btn.style.top = Math.random() * window.innerHeight + 'px';
+                btn.onclick = (event) => showSuccess(event);
+                document.body.appendChild(btn);
+            }
+        }
+
+        yesBtn.addEventListener('click', (e) => showSuccess(e));
+
+        function showSuccess(e) {
+            explodeHearts(e);
+            setTimeout(() => {
+                mainCard.classList.add('hidden');
+                successCard.classList.remove('hidden');
+                const duplicates = document.querySelectorAll('.duplicate-yes');
+                duplicates.forEach(b => b.remove());
+                
+                // Refresh the success video so it plays from start
+                const vid = document.getElementById('successVid');
+                vid.currentTime = 0;
+                vid.play();
+            }, 200);
+        }
+    </script>
+</body>
+</html>
